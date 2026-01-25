@@ -1,0 +1,195 @@
+name: Deploy
+
+on:
+  workflow_dispatch:
+    inputs:
+      network:
+        description: 'Target network for deployment'
+        required: true
+        type: choice
+        options:
+          - paxeer-network
+          - paxeer-testnet
+          - sepolia
+          - goerli
+          - mumbai
+          - amoy
+          - base-sepolia
+          - arbitrum-sepolia
+          - optimism-sepolia
+      environment:
+        description: 'Deployment environment'
+        required: true
+        type: choice
+        options:
+          - production
+          - staging
+          - development
+      dry_run:
+        description: 'Dry run (simulate deployment)'
+        required: false
+        type: boolean
+        default: false
+
+env:
+  NODE_VERSION: "20"
+
+jobs:
+  # ═══════════════════════════════════════════════════════════════════════════
+  # PRE-DEPLOYMENT CHECKS
+  # ═══════════════════════════════════════════════════════════════════════════
+  pre-deploy:
+    name: Pre-deployment Checks
+    runs-on: ubuntu-latest
+    outputs:
+      should_deploy: ${{ steps.check.outputs.should_deploy }}
+    steps:
+      - uses: actions/checkout@v4
+      
+      - name: Setup Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version: ${{ env.NODE_VERSION }}
+          
+      - name: Setup pnpm
+        uses: pnpm/action-setup@v2
+        with:
+          version: 8
+          
+      - name: Install dependencies
+        run: pnpm install --frozen-lockfile
+        
+      - name: Compile contracts
+        run: pnpm compile
+        
+      - name: Run tests
+        run: pnpm test
+        
+      - name: Check contract sizes
+        run: pnpm size
+        
+      - name: Validate deployment
+        id: check
+        run: |
+          echo "should_deploy=true" >> $GITHUB_OUTPUT
+          echo "✅ Pre-deployment checks passed"
+
+  # ═══════════════════════════════════════════════════════════════════════════
+  # DEPLOY
+  # ═══════════════════════════════════════════════════════════════════════════
+  deploy:
+    name: Deploy to ${{ inputs.network }}
+    runs-on: ubuntu-latest
+    needs: pre-deploy
+    if: needs.pre-deploy.outputs.should_deploy == 'true'
+    environment: ${{ inputs.environment }}
+    steps:
+      - uses: actions/checkout@v4
+      
+      - name: Setup Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version: ${{ env.NODE_VERSION }}
+          
+      - name: Setup pnpm
+        uses: pnpm/action-setup@v2
+        with:
+          version: 8
+          
+      - name: Install dependencies
+        run: pnpm install --frozen-lockfile
+        
+      - name: Compile contracts
+        run: pnpm compile
+
+      - name: Deploy contracts
+        if: ${{ !inputs.dry_run }}
+        run: |
+          echo "🚀 Deploying to ${{ inputs.network }}..."
+          pnpm deploy:cli --network ${{ inputs.network }}
+        env:
+          PRIVATE_KEY: ${{ secrets.DEPLOYER_PRIVATE_KEY }}
+          PAXEER_RPC_URL: ${{ secrets.PAXEER_RPC_URL }}
+          ETHEREUM_RPC_URL: ${{ secrets.ETHEREUM_RPC_URL }}
+          POLYGON_RPC_URL: ${{ secrets.POLYGON_RPC_URL }}
+          ARBITRUM_RPC_URL: ${{ secrets.ARBITRUM_RPC_URL }}
+          OPTIMISM_RPC_URL: ${{ secrets.OPTIMISM_RPC_URL }}
+          BASE_RPC_URL: ${{ secrets.BASE_RPC_URL }}
+          ETHERSCAN_API_KEY: ${{ secrets.ETHERSCAN_API_KEY }}
+          POLYGONSCAN_API_KEY: ${{ secrets.POLYGONSCAN_API_KEY }}
+          ARBISCAN_API_KEY: ${{ secrets.ARBISCAN_API_KEY }}
+          BASESCAN_API_KEY: ${{ secrets.BASESCAN_API_KEY }}
+          
+      - name: Dry run deployment
+        if: ${{ inputs.dry_run }}
+        run: |
+          echo "🔍 Dry run deployment to ${{ inputs.network }}..."
+          echo "Would deploy the following contracts:"
+          echo "  - EventEmitter"
+          echo "  - PaxeerFactory"
+          echo "  - FactoryManager"
+          
+      - name: Upload deployment artifacts
+        uses: actions/upload-artifact@v4
+        with:
+          name: deployment-${{ inputs.network }}-${{ github.run_number }}
+          path: |
+            paxeer-deployment.json
+            deployments/
+          if-no-files-found: ignore
+
+  # ═══════════════════════════════════════════════════════════════════════════
+  # VERIFY CONTRACTS
+  # ═══════════════════════════════════════════════════════════════════════════
+  verify:
+    name: Verify Contracts
+    runs-on: ubuntu-latest
+    needs: deploy
+    if: ${{ !inputs.dry_run }}
+    steps:
+      - uses: actions/checkout@v4
+      
+      - name: Setup Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version: ${{ env.NODE_VERSION }}
+          
+      - name: Setup pnpm
+        uses: pnpm/action-setup@v2
+        with:
+          version: 8
+          
+      - name: Install dependencies
+        run: pnpm install --frozen-lockfile
+        
+      - name: Download deployment artifacts
+        uses: actions/download-artifact@v4
+        with:
+          name: deployment-${{ inputs.network }}-${{ github.run_number }}
+          
+      - name: Verify contracts
+        run: |
+          echo "🔍 Verifying contracts on ${{ inputs.network }}..."
+          pnpm verify:all --network ${{ inputs.network }} || true
+        env:
+          ETHERSCAN_API_KEY: ${{ secrets.ETHERSCAN_API_KEY }}
+          POLYGONSCAN_API_KEY: ${{ secrets.POLYGONSCAN_API_KEY }}
+          ARBISCAN_API_KEY: ${{ secrets.ARBISCAN_API_KEY }}
+          BASESCAN_API_KEY: ${{ secrets.BASESCAN_API_KEY }}
+
+  # ═══════════════════════════════════════════════════════════════════════════
+  # POST-DEPLOYMENT
+  # ═══════════════════════════════════════════════════════════════════════════
+  post-deploy:
+    name: Post-deployment Tasks
+    runs-on: ubuntu-latest
+    needs: [deploy, verify]
+    if: ${{ !inputs.dry_run && always() }}
+    steps:
+      - name: Notify deployment status
+        run: |
+          if [ "${{ needs.deploy.result }}" == "success" ]; then
+            echo "✅ Deployment to ${{ inputs.network }} completed successfully!"
+          else
+            echo "❌ Deployment to ${{ inputs.network }} failed!"
+          fi

@@ -1,0 +1,110 @@
+{
+  // ═══════════════════════════════════════════════════════════════════════════
+  // EDITOR SETTINGS
+  // ═══════════════════════════════════════════════════════════════════════════
+  "editor.formatOnSave": true,
+  "editor.defaultFormatter": "esbenp.prettier-vscode",
+  "editor.tabSize": 2,
+  "editor.rulers": [100, 120],
+  "editor.wordWrap": "off",
+  "editor.minimap.enabled": false,
+  "editor.bracketPairColorization.enabled": true,
+  "editor.guides.bracketPairs": "active",
+
+  // ═══════════════════════════════════════════════════════════════════════════
+  // FILE ASSOCIATIONS
+  // ═══════════════════════════════════════════════════════════════════════════
+  "files.associations": {
+    "*.sol": "solidity",
+    ".env": "dotenv",
+    ".env.*": "dotenv",
+    "foundry.toml": "toml",
+    "remappings.txt": "plaintext"
+  },
+
+  // ═══════════════════════════════════════════════════════════════════════════
+  // SOLIDITY SETTINGS
+  // ═══════════════════════════════════════════════════════════════════════════
+  "[solidity]": {
+    "editor.defaultFormatter": "JuanBlanco.solidity",
+    "editor.tabSize": 4,
+    "editor.formatOnSave": true
+  },
+  "solidity.packageDefaultDependenciesContractsDirectory": "",
+  "solidity.packageDefaultDependenciesDirectory": "node_modules",
+  "solidity.compileUsingRemoteVersion": "v0.8.20+commit.a1b79de6",
+  "solidity.formatter": "forge",
+  "solidity.linter": "solhint",
+  "solidity.enabledAsYouTypeCompilationErrorCheck": true,
+
+  // ═══════════════════════════════════════════════════════════════════════════
+  // JAVASCRIPT/TYPESCRIPT SETTINGS
+  // ═══════════════════════════════════════════════════════════════════════════
+  "[javascript]": {
+    "editor.defaultFormatter": "esbenp.prettier-vscode",
+    "editor.tabSize": 2
+  },
+  "[typescript]": {
+    "editor.defaultFormatter": "esbenp.prettier-vscode",
+    "editor.tabSize": 2
+  },
+  "[json]": {
+    "editor.defaultFormatter": "esbenp.prettier-vscode"
+  },
+  "[jsonc]": {
+    "editor.defaultFormatter": "esbenp.prettier-vscode"
+  },
+
+  // ═══════════════════════════════════════════════════════════════════════════
+  // ESLINT SETTINGS
+  // ═══════════════════════════════════════════════════════════════════════════
+  "eslint.validate": [
+    "javascript",
+    "javascriptreact",
+    "typescript",
+    "typescriptreact"
+  ],
+  "eslint.workingDirectories": ["."],
+
+  // ═══════════════════════════════════════════════════════════════════════════
+  // SEARCH & FILES
+  // ═══════════════════════════════════════════════════════════════════════════
+  "search.exclude": {
+    "**/node_modules": true,
+    "**/artifacts": true,
+    "**/cache": true,
+    "**/out": true,
+    "**/coverage": true,
+    "**/.git": true,
+    "**/lib": true
+  },
+  "files.exclude": {
+    "**/.git": true,
+    "**/node_modules": true,
+    "**/.DS_Store": true
+  },
+  "files.watcherExclude": {
+    "**/node_modules/**": true,
+    "**/artifacts/**": true,
+    "**/cache/**": true,
+    "**/out/**": true
+  },
+
+  // ═══════════════════════════════════════════════════════════════════════════
+  // TESTING
+  // ═══════════════════════════════════════════════════════════════════════════
+  "testing.automaticallyOpenPeekView": "never",
+
+  // ═══════════════════════════════════════════════════════════════════════════
+  // TERMINAL
+  // ═══════════════════════════════════════════════════════════════════════════
+  "terminal.integrated.env.linux": {
+    "FORCE_COLOR": "1"
+  },
+  "terminal.integrated.env.osx": {
+    "FORCE_COLOR": "1"
+  },
+  "terminal.integrated.env.windows": {
+    "FORCE_COLOR": "1"
+  }
+}

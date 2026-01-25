@@ -1,0 +1,38 @@
+{
+  "network": "paxeer-network",
+  "chainId": 125,
+  "timestamp": "2026-01-25T01:49:49.202Z",
+  "deployer": "0x11119Eca9ef7e42544a62fb13b14460995989d05",
+  "treasury": "0x11119Eca9ef7e42544a62fb13b14460995989d05",
+  "contracts": {
+    "EventEmitter": "0x6b0e4AE8D68Df4B6781bdCf9DFa0d2a9b8b50855",
+    "PaxeerFactory": "0xdC94f0E3a4EDa2563107d52FD5F9229Fb42C51F2",
+    "FactoryManager": "0xe4F42444C8e91dD6dc07eb52a9a4a7CB3518ae16"
+  },
+  "stablecoins": {
+    "USDL": {
+      "name": "USD Ledger",
+      "symbol": "USDL",
+      "decimals": 6,
+      "address": "0x7c69c84daAEe90B21eeCABDb8f0387897E9B7B37"
+    },
+    "USDT": {
+      "name": "Tether USD",
+      "symbol": "USDT",
+      "decimals": 6,
+      "address": "0x5dfE06Ae465a39c442c45ed273c523BaC2d1f6a8"
+    },
+    "USDC": {
+      "name": "USD Coin",
+      "symbol": "USDC",
+      "decimals": 6,
+      "address": "0xf8850b62AE017c55be7f571BBad840b4f3DA7D49"
+    }
+  },
+  "ammConfig": {
+    "baseReserve": "1000000000000000000000000000",
+    "quoteReserve": "10000000000000000000000",
+    "initialPrice": "0.00001",
+    "initialMarketCap": "10000"
+  }
+}
