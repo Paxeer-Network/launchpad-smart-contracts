@@ -46,7 +46,7 @@ const MAINNET_NETWORKS: Record<string, NetworkConfig> = {
   // Paxeer Network (Primary)
   "paxeer-network": {
     chainId: 125,
-    url: process.env.PAXEER_RPC_URL || "https://mainnet-beta.rpc.hyperpaxeer.com/rpc",
+    url: process.env.PAXEER_RPC_URL || "https://api3.mainnet-beta.paxeer.network",
     accounts: getAccounts(),
     timeout: 60000,
   },

@@ -58,7 +58,7 @@ module.exports = {
 networks: {
     'paxeer-network': {
       chainId: 125,
-      url: 'https://mainnet-beta.rpc.hyperpaxeer.com/rpc',
+      url: 'https://api3.mainnet-beta.paxeer.network',
       accounts: privateKey ? [privateKey] : [] // <-- ADD THIS LINE
     },
   },

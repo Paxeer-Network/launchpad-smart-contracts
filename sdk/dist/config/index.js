@@ -8,7 +8,7 @@ exports.createConfig = createConfig;
 // ═══════════════════════════════════════════════════════════════════════════
 exports.PAXEER_MAINNET = {
     chainId: 125,
-    rpcUrl: 'https://mainnet-beta.rpc.hyperpaxeer.com/rpc',
+    rpcUrl: 'https://api3.mainnet-beta.paxeer.network',
     name: 'Paxeer Network',
     explorerUrl: 'https://paxscan.paxeer.app'
 };
